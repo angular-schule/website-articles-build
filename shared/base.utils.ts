@@ -11,6 +11,11 @@ import { optimizeImagesInFolder, rewriteImageReferences } from './image-optimize
 
 const README_FILE = 'README.md';
 const ENTRY_FILE = 'entry.json';
+/**
+ * Runnable example projects next to an article. Readers get them from the
+ * repository (the article links there), so they are not part of the published entry.
+ */
+const DEMO_FOLDER = 'demo';
 
 /** Read all subdirectory names from a base path (excluding those starting with _) */
 export async function readFolders(basePath: string): Promise<string[]> {
@@ -52,7 +57,11 @@ export async function copyEntriesToDist<T extends { slug: string }>(
     const entryDistFolder = path.join(distFolder, entry.slug);
 
     await mkdirp(entryDistFolder);
-    await copy(path.join(sourceFolder, entry.slug), entryDistFolder);
+    const entrySourceFolder = path.join(sourceFolder, entry.slug);
+    const demoFolder = path.join(entrySourceFolder, DEMO_FOLDER);
+    await copy(entrySourceFolder, entryDistFolder, {
+      filter: (src) => src !== demoFolder && !src.startsWith(demoFolder + path.sep),
+    });
     await remove(path.join(entryDistFolder, README_FILE));
 
     // jpg/png → resized WebP (in dist); rewrite header + html references to it.
