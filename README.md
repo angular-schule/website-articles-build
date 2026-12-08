@@ -43,6 +43,8 @@ The build generates for each article:
 | `dist/material/{slug}/entry.json` | Full material entry |
 | `dist/material/list.json` | List of all material entries |
 
+All other files in an entry folder (images, SVGs) are copied next to `entry.json`. A `demo/` folder inside an entry is skipped: runnable example projects stay in the repository, where the article links to them.
+
 ---
 
 ## Features for Markdown Authors

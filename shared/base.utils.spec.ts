@@ -160,6 +160,24 @@ describe('base.utils', () => {
       await expect(fs.access(path.join(distDir, entrySlug, 'image.png'))).rejects.toThrow();
     });
 
+    it('should not copy the demo folder of an entry', async () => {
+      const entrySlug = 'post-with-demo';
+      await fs.mkdir(path.join(sourceDir, entrySlug, 'demo', 'src'), { recursive: true });
+      await fs.writeFile(path.join(sourceDir, entrySlug, 'README.md'), '# Demo');
+      await fs.writeFile(path.join(sourceDir, entrySlug, 'diagram.svg'), '<svg/>');
+      await fs.writeFile(path.join(sourceDir, entrySlug, 'demo', 'package.json'), '{}');
+      await fs.writeFile(path.join(sourceDir, entrySlug, 'demo', 'src', 'main.ts'), '');
+      await fs.mkdir(path.join(sourceDir, entrySlug, 'demo-assets'));
+      await fs.writeFile(path.join(sourceDir, entrySlug, 'demo-assets', 'note.txt'), 'x');
+
+      await copyEntriesToDist([{ slug: entrySlug, html: '<p>x</p>', meta: {} }], sourceDir, distDir);
+
+      await expect(fs.access(path.join(distDir, entrySlug, 'demo'))).rejects.toThrow();
+      await expect(fs.access(path.join(distDir, entrySlug, 'diagram.svg'))).resolves.toBeUndefined();
+      await expect(fs.access(path.join(distDir, entrySlug, 'demo-assets', 'note.txt'))).resolves.toBeUndefined();
+      await expect(fs.access(path.join(distDir, entrySlug, 'entry.json'))).resolves.toBeUndefined();
+    });
+
     it('should handle multiple entries', async () => {
       await fs.mkdir(path.join(sourceDir, 'post-1'));
       await fs.mkdir(path.join(sourceDir, 'post-2'));
